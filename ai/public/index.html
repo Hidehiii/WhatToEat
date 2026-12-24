@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>我的 AI · 吃什么</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header>
+    <strong><svg viewBox="0 0 48 48" aria-hidden="true">
+      <rect width="48" height="48" rx="15" fill="#bd4427"/>
+      <path d="M9 23H39Q37 37 24 37Q11 37 9 23" fill="#ffefc5"/>
+      <path d="M19 39h10M13 19l23-9M15 20l24-5" fill="none" stroke="#ffefc5" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>吃什么</strong>
+    <span id="status">正在检查连接…</span>
+  </header>
+  <main>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <section id="setup" hidden>
+      <h1>用自己的 AI，<br>挑一顿喜欢的。</h1>
+      <p>吃什么不提供 AI 额度。模型调用使用你的个人账号，费用由服务商收取。</p>
+      <div class="card">
+        <div class="switch" role="group" aria-label="连接方式">
+          <button id="oauth" aria-pressed="true">账号授权</button>
+          <button id="custom" aria-pressed="false">自定义 API</button>
+        </div>
+        <form id="authorize">
+          <h2>连接 OpenRouter</h2>
+          <p>在 OpenRouter 官网登录并授权，无需复制密钥。默认使用免费模型，额度用尽后不会自动切换到付费模型。</p>
+          <details>
+            <summary>选择其他模型</summary>
+            <label>OpenRouter 模型 ID
+              <input id="routerModel" placeholder="openrouter/free" maxlength="160" value="openrouter/free" spellcheck="false">
+            </label>
+            <small>其他模型可能收费，请在授权页确认消费上限。</small>
+          </details>
+          <button class="action">前往 OpenRouter 授权 <span>↗</span></button>
+        </form>
+        <form id="developer" hidden autocomplete="off">
+          <label>服务地址<select id="base" required></select></label>
+          <label>模型 ID<input id="model" required maxlength="160" placeholder="填写服务商提供的模型 ID" spellcheck="false"></label>
+          <label>API Key<input id="key" type="password" required autocomplete="off" maxlength="2048" placeholder="输入个人专用密钥"></label>
+          <small>仅连接你信任的服务。测试会发送一次简短请求，可能产生费用。</small>
+          <button class="action">测试并连接 <span>→</span></button>
+        </form>
+      </div>
+      <p class="fine">连接凭证仅保留在服务端内存中，一小时后从本服务清除。可随时断开连接。断开连接不会撤销服务商的密钥。请只在你信任的服务器上操作。</p>
+    </section>
+    <section id="picker" hidden>
+      <h1>今天吃什么？</h1>
+      <div class="account">
+        <div><strong id="account"></strong><small id="endpoint"></small></div>
+        <button id="disconnect">断开连接</button>
+      </div>
+      <p class="fine" id="revoke" hidden>断开后可前往 <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noreferrer">OpenRouter 密钥管理</a> 撤销授权密钥。</p>
+      <form class="card" id="meal">
+        <label>候选菜品 <small>每行一道，可附价格，限 2–12 道</small>
+          <textarea id="choices" rows="4" required maxlength="852" placeholder="白切鸡饭 24 元&#10;牛肉面 22 元&#10;番茄鸡蛋饭 18 元"></textarea>
+        </label>
+        <button id="sample" type="button">填入示例菜单</button>
+        <label>今天想吃什么？<input id="preference" maxlength="240" placeholder="想吃清淡的，预算 30 元"></label>
+        <label>最近吃过 <small>选填</small><input id="recent" maxlength="240" placeholder="昨天吃了牛肉面"></label>
+        <small>点击后，以上三项会发送给你选择的 AI 服务。请勿填写地址、手机号或订单号。</small>
+        <button class="action">帮我选一道 <span>→</span></button>
+      </form>
+      <article id="answer" tabindex="-1" hidden>
+        <small>这一餐，试试</small>
+        <h2 id="dish"></h2>
+        <p id="reason"></p>
+      </article>
+    </section>
+    <button id="retry" hidden>重新检查连接</button>
+  </main>
+</body>
+</html>
