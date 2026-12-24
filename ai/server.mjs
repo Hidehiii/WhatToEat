@@ -1,3 +1,4 @@
+import { nearby } from './places.mjs';
 import { createServer } from 'node:http';
 import { randomBytes, createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -59,7 +60,15 @@ const pages = new Map([
   ['/ai/style.css', ['style.css', 'text/css']]
 ]);
 
-export function buildServer(origin, bases = [], transport = post) {
+async function mapGet(url, params) {
+  const response = await fetch(url + '?' + new URLSearchParams(params), {
+    redirect: 'error', signal: AbortSignal.timeout(12000), cache: 'no-store'
+  });
+  if (!response.ok) { await response.body?.cancel(); throw new Error(); }
+  return json(response.body, 512 * 1024, 502);
+}
+
+export function buildServer(origin, bases = [], transport = post, mapKey = '', getMap = mapGet) {
   if (parseBase(origin, true) !== new URL(origin).origin || origin !== new URL(origin).origin)
     throw new Error('Set WTE_ORIGIN to the exact public origin without a trailing slash.');
   const secure = origin.startsWith('https:');
@@ -102,7 +111,7 @@ export function buildServer(origin, bases = [], transport = post) {
           res.writeHead(200, { 'Content-Type': mime + '; charset=utf-8' });
           return res.end(data);
         }
-        if (path === '/ai/api/status') return send(service.status(id));
+        if (path === '/ai/api/status') return send({ ...service.status(id), mapConfigured: !!mapKey });
         if (path === '/ai/callback') {
           try {
             session(await service.finish(id, Object.fromEntries(url.searchParams)));
@@ -118,6 +127,14 @@ export function buildServer(origin, bases = [], transport = post) {
         return send({ error: '仅允许本站请求。' }, 403);
       const body = await json(req, 16384, 400);
       switch (path) {
+        case '/ai/api/nearby': {
+          try {
+            const places = await nearby({ ...body, gcj: false, key: mapKey || body.key }, getMap);
+            return send({ places });
+          } catch (err) {
+            return send({ error: err.message }, 400);
+          }
+        }
         case '/ai/api/start': {
           const next = service.begin(id, body);
           session(next.id, 600);
@@ -147,5 +164,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const port = Number(process.env.PORT || 8789);
   const origin = process.env.WTE_ORIGIN || 'http://127.0.0.1:' + port;
   const bases = (process.env.WTE_AI_BASES || '').split(',').map(s => s.trim()).filter(Boolean);
-  buildServer(origin, bases).listen(port, '127.0.0.1', () => console.log(origin + '/ai/'));
+  buildServer(origin, bases, post, process.env.WTE_AMAP_KEY || '').listen(port, '127.0.0.1', () => console.log(origin + '/ai/'));
 }
