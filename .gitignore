@@ -1,0 +1,51 @@
+# Generated releases and standalone bundles
+/releases/
+/dist/
+*.apk
+*.aab
+*.apks
+*.zip
+*.crx
+/吃什么.html
+/WhatToEat*.html
+
+# Dependencies and build products
+node_modules/
+miniprogram_npm/
+.gradle/
+.kotlin/
+build/
+out/
+*.class
+*.dex
+*.apk.idsig
+
+# Signing material and machine-specific settings
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+key.properties
+keystore.properties
+signing.properties
+local.properties
+project.private.config.json
+.env
+.env.*
+!.env.example
+
+# Caches, logs and editor files
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+.coverage
+coverage/
+.pytest_cache/
+.cache/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
