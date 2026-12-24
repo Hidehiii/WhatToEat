@@ -1,6 +1,35 @@
 <view class="screen">
   <view class="title">{{connection ? '今天吃什么？' : '连接我的 AI'}}</view>
   <view class="note" wx:if="{{notice}}">{{notice}}</view>
+  <button class="nearby" bindtap="toggleNearby" disabled="{{busy}}">{{nearbyOpen ? '收起附近餐厅' : '附近吃什么？ · 定位找餐厅'}}</button>
+  <view class="card nearbyCard" wx:if="{{nearbyOpen}}">
+    <form bindsubmit="search">
+      <input name="key" password disabled="{{busy}}" placeholder="高德 Web 服务 Key" maxlength="128"/>
+      <view class="label">搜索范围</view>
+      <picker range="{{distances}}" value="{{range}}" bindchange="changeRadius" disabled="{{busy}}">
+        <view class="field">{{distances[range]}} ▾</view>
+      </picker>
+      <view class="label">筛选条件</view>
+      <input name="budget" type="number" bindinput="clearMap" disabled="{{busy}}" placeholder="人均上限（元），不填则不限" maxlength="6"/>
+      <input name="keyword" bindinput="clearMap" disabled="{{busy}}" placeholder="菜系或关键词（选填）" maxlength="40"/>
+      <view class="tip">仅查询时获取当前位置并发送给高德。设置预算后排除人均未知的餐厅。</view>
+      <button class="action" form-type="submit" loading="{{busy}}" disabled="{{busy}}">定位并找餐厅</button>
+    </form>
+    <view wx:if="{{mapError}}" class="note">{{mapError}}<button class="link" open-type="openSetting">查看权限</button></view>
+    <view class="tip">{{ranking}}</view>
+    <view wx:for="{{results}}" wx:key="placeKey" data-index="{{index}}" bindtap="navigate" class="restaurant">
+      <view class="dish">{{item.name}} ↗</view>
+      <view>直线 {{item.distance}} 米 · {{item.cost ? '人均 ¥' + item.cost : '人均未知'}} {{item.rating ? ' · ' + item.rating + ' 分' : ''}}</view>
+      <view class="address">{{item.address}}</view>
+    </view>
+    <block wx:if="{{connection && results.length > 1}}">
+      <input value="{{preference}}" disabled="{{busy}}" bindinput="update" data-field="preference" maxlength="240" placeholder="用餐偏好"/>
+      <input value="{{recent}}" disabled="{{busy}}" bindinput="update" data-field="recent" maxlength="240" placeholder="最近吃过的菜（选填）"/>
+      <button class="link" disabled="{{busy}}" bindtap="useHistory">从本机记录填入菜名</button>
+      <view class="tip">将候选店名、类型、距离、评分、人均、偏好和近期餐食发送给个人 AI。店名可能透露大致位置。</view>
+      <button class="action" disabled="{{busy}}" bindtap="rerank">用我的 AI 重新排序</button>
+    </block>
+  </view>
   <view wx:if="{{!connection}}" class="card">
     <view class="tabs">
       <button class="{{!custom ? 'selected' : ''}}" data-mode="oauth" bindtap="switchMode">账号授权</button>

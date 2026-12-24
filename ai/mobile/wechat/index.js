@@ -3,7 +3,8 @@ let pending = false
 
 Page({
   data: {
-    busy: false, custom: false, waiting: false, connection: null,
+    nearbyOpen: false, distances: ['500 米', '1 公里', '3 公里', '5 公里'], range: 1,
+    results: [], ranking: '', mapError: '', busy: false, custom: false, waiting: false, connection: null,
     notice: '', bases: [], selected: 0, model: '', choices: '', recent: '', preference: '',
     answer: null, reset: 0
   },
@@ -74,6 +75,58 @@ Page({
       }
     })
   },
+  toggleNearby() {
+    if (pending) return
+    this.clearMap()
+    this.setData({ nearbyOpen: !this.data.nearbyOpen })
+  },
+  clearMap() {
+    this.places = []
+    this.setData({ results: [], ranking: '', mapError: '' })
+  },
+  changeRadius(e) {
+    this.clearMap()
+    this.setData({ range: Number(e.detail.value) })
+  },
+  search(e) {
+    const { key, budget, keyword } = e.detail.value
+    this.clearMap()
+    if (!key.trim()) return this.setData({ mapError: '请填写高德 Web 服务 Key。' })
+    return this.run(async () => {
+      const { nearby } = require('./places')
+      const location = await new Promise(resolve => wx.getLocation({
+        type: 'gcj02', success: resolve, fail: () => resolve(null)
+      }))
+      if (!this.alive) return
+      if (!location) {
+        this.setData({ mapError: '定位失败，请确认微信和小程序的定位权限。' })
+        return
+      }
+      const get = (url, data) => new Promise((resolve, reject) => wx.request({
+        url, data, method: 'GET', timeout: 15000, success: r => resolve(r.data), fail: reject
+      }))
+      this.places = await nearby({
+        lng: location.longitude, lat: location.latitude, gcj: true, key: key.trim(),
+        radius: [500, 1000, 3000, 5000][this.data.range],
+        keyword: keyword.trim(), budget: budget.trim() ? Number(budget) : null
+      }, get)
+      this.places.forEach((place, i) => { place.placeKey = i })
+      if (this.alive) this.setData({ results: this.places.slice(0, 3),
+        ranking: this.places.length ? '按评分和距离推荐 · 点击查看地图' : '未找到匹配餐厅，请扩大范围或取消预算上限。' })
+    })
+  },
+  rerank() {
+    const { preference, recent } = this.data
+    return this.run(async () => {
+      const { ids } = await request('recommend', { restaurants: this.places, preference, recent })
+      if (this.alive) this.setData({ results: ids.map(id => this.places[id - 1]), ranking: '个人 AI 推荐 · 点击查看地图' })
+    })
+  },
+  navigate(e) {
+    const p = this.data.results[e.currentTarget.dataset.index]
+    if (p) wx.openLocation({ latitude: p.lat, longitude: p.lng, name: p.name, address: p.address,
+      fail: () => wx.showToast({ icon: 'none', title: '无法打开地图' }) })
+  },
   example() {
     this.setData({ choices: '白切鸡饭 24 元\n牛肉面 22 元\n番茄鸡蛋饭 18 元', answer: null })
   },
@@ -100,6 +153,7 @@ Page({
     return this.run(async () => {
       try { await request('disconnect', {}) }
       finally {
+        if (this.alive) { this.clearMap(); this.setData({ nearbyOpen: false }) }
         if (this.alive) this.setData({ connection: null, answer: null, choices: '', recent: '',
           preference: '', model: '', waiting: false, notice: '已清除本机连接。' })
       }

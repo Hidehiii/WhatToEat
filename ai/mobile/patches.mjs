@@ -27,10 +27,12 @@ export function patchWeChat(app, home) {
   const config = JSON.parse(app.replace(/^\uFEFF/, ''));
   if (!Array.isArray(config.pages) || !config.pages.includes('pages/home/index'))
     throw Error('Expected pages/home/index in the WeChat app.json page list.');
-  if (!config.pages.includes(page)) {
-    config.pages.push(page);
-    app = JSON.stringify(config, null, 2) + '\n';
-  }
+  if (!config.pages.includes(page)) config.pages.push(page);
+  config.permission ||= {};
+  config.permission['scope.userLocation'] ||= { desc: '仅在你点击附近搜索时，使用当前位置查找周边餐厅' };
+  config.requiredPrivateInfos ||= [];
+  if (!config.requiredPrivateInfos.includes('getLocation')) config.requiredPrivateInfos.push('getLocation');
+  app = JSON.stringify(config, null, 2) + '\n';
   if (!home.includes('url="/' + page + '"')) {
     home = home.trimEnd() + '\n<navigator url="/' + page + '" hover-class="navigator-hover" ' +
       'style="position:fixed;z-index:90;right:28rpx;bottom:calc(148rpx + env(safe-area-inset-bottom));' +
