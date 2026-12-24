@@ -148,3 +148,21 @@ test('concurrent clicks are rejected and disconnect discards an outstanding resp
   await assert.rejects(first, { status: 401 });
   assert.equal(f.calls.length, 2);
 });
+
+test('AI receives only the restaurant shortlist and preferences, never raw locations or map secrets', async () => {
+  const f = fixture();
+  const id = await f.ai.connect(null, config);
+  const restaurants = ['A', 'B', 'C', 'D'].map(name => ({ name, distance: 103, rating: 4, cost: 22,
+    address: 'sensitive', lat: 23.019, lng: 113.72, key: 'map-secret' }));
+  const data = { restaurants, preference: '鱼', recent: '鸡饭' };
+  f.respond = () => answer('{"ids":[3,2,4]}');
+  const ranked = await f.ai.recommend(id, data);
+  assert.equal(ranked.ids.join(','), '3,2,4');
+  const prompt = f.calls[1].body.messages[1].content;
+  assert.ok(prompt.includes('鸡饭'));
+  for (const secret of ['sensitive', '23.019', '113.72', 'map-secret']) assert.ok(!prompt.includes(secret));
+  for (const ids of [[1, 1, 2], [1, 2, 5], [1, 2], ['1', 2, 3]]) {
+    f.respond = () => answer(JSON.stringify({ ids }));
+    await assert.rejects(f.ai.recommend(id, data), { status: 502 });
+  }
+});

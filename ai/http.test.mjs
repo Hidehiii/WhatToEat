@@ -20,10 +20,15 @@ test('launcher keeps the existing page and updates the destination without dupli
 test('HTTP authorization, cookie controls and API boundary', async t => {
   const origin = 'https://food.test';
   const calls = [];
+  const mapCalls = [];
   const server = buildServer(origin, [], async (url, data, key) => {
     calls.push({ url, data, key });
     if (url.endsWith('/auth/keys')) return { key: 'mock-credential' };
     return { choices: [{ message: { content: '{"id":1,"reason":"符合预算"}' } }] };
+  }, 'test-map-server-key', async (url, params) => {
+    mapCalls.push({ url, params });
+    if (url.endsWith('/convert')) return { status: '1', locations: '113.750000,23.000000' };
+    return { status: '1', pois: [{ name: '粤菜馆', location: '113.75,23.001' }] };
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => server.close());
@@ -49,6 +54,15 @@ test('HTTP authorization, cookie controls and API boundary', async t => {
   }
 
   assert.equal((await call('/ai/')).status, 200);
+  const query = { radius: 1000, lng: 113.75, lat: 23, gcj: true, key: 'ignored-browser-key' };
+  assert.equal((await call('/ai/api/nearby', query, '', 'https://other.test')).status, 403);
+  assert.equal(mapCalls.length, 0);
+  const local = await call('/ai/api/nearby', query);
+  assert.equal(JSON.parse(local.text).places[0].distance, 111);
+  assert.equal(mapCalls.length, 2);
+  assert.equal(mapCalls[0].params.key, 'test-map-server-key');
+  assert.ok(!local.text.includes('test-map-server-key'));
+  assert.equal(calls.length, 0);
   assert.equal((await call('/ai/server.mjs')).status, 404);
   assert.equal((await call('/ai/api/start', {}, '', 'https://other.test')).status, 403);
   assert.equal((await call('/ai/api/recommend', {})).status, 401);

@@ -27,6 +27,15 @@ node ai/mobile/install.mjs "E:\WhatToEat"
 
 首次安装时可通过 `--base=https://models.example.com/v1` 添加自有的 HTTPS 兼容接口，可重复指定。使用正式域名，不要包含密钥、查询参数、端口或 `/chat/completions`。仅选择信任的服务商。请在微信后台也添加该域名。
 
+## 附近餐厅
+
+在「我的 AI」打开「附近吃什么？」。无需先连接 AI。输入个人高德 **Web 服务 Key** 后，选择 500 米、1 公里、3 公里或 5 公里，按需填写关键词、人均上限。移动端直接请求高德，Key 不写入安装包或磁盘。不要将开发者的 Key 分发给用户。若要面向普通用户隐藏地图凭证，应另行部署经过鉴权和限流的地图代理。
+
+- Android 在点击查询时申请前台定位权限，允许大致位置，不申请后台定位。使用高德坐标转换将 GPS 坐标转换成 GCJ-02 后搜索。无 Key 时可以打开外部高德地图搜索。
+- 微信后台请增加 request 合法域名 `https://restapi.amap.com`，配置定位接口权限及隐私保护指引。安装程序在 app.json 声明 `getLocation` 和 `scope.userLocation`。使用 GCJ-02 坐标直接搜索。点击店名通过 `wx.openLocation` 查看地点。
+- 高德需有周边搜索权限，Android 还需坐标转换权限。搜索结果显示直线距离而非路线距离。设置预算后排除未知人均。搜索只展示最多三家。连接个人 AI 后点击重新排序，才将候选店名、类型、距离、评分、人均及填写的偏好和近期餐食发送给模型。
+- 运行安装程序可更新从 f490d5f 安装且未修改的默认文件。如使用过自定义服务地址或手动改动，遇到冲突时请先保留修改并对比文件。完成后用真机测试拒绝权限、定位超时、无结果、额度不足及打开地图。
+
 ## 使用和验收
 
 1. 首页点击「我的 AI」。Android 在外部浏览器打开 OpenRouter。微信需点击复制链接，到外部浏览器粘贴打开。在官网授权后复制一次性授权码，返回客户端在 10 分钟内提交。此流程使用 [OpenRouter 无回调 PKCE](https://openrouter.ai/docs/guides/overview/auth/oauth)，不要分享链接或授权码。
@@ -37,7 +46,7 @@ node ai/mobile/install.mjs "E:\WhatToEat"
 ## 开发与测试
 
 ```sh
-node --test ai/service.test.mjs ai/http.test.mjs ai/mobile/mobile.test.mjs
+node --test ai/service.test.mjs ai/http.test.mjs ai/places.test.mjs ai/mobile/mobile.test.mjs
 ```
 
 测试使用模拟响应，不会扣除模型额度。真机上还应验证微信域名、浏览器跳转、授权、模型访问权限和生命周期。Android 和小程序都不依赖网页会话。
