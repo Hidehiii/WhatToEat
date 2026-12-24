@@ -46,7 +46,9 @@ $('meal').oninput = () => { $('answer').hidden = true; };
 async function refresh() {
   $('retry').hidden = true;
   try {
-    const { bases, connection } = await api('status');
+    const { bases, connection, mapConfigured } = await api('status');
+    $('mapAuth').hidden = !!mapConfigured;
+    $('rankPanel').hidden = !connection || restaurants.length < 2;
     $('base').replaceChildren(...bases.map(base => new Option(base, base)));
     $('setup').hidden = !!connection;
     $('picker').hidden = !connection;
@@ -104,6 +106,8 @@ $('developer').onsubmit = event => {
 $('disconnect').onclick = () => run('正在断开…', async () => {
   await api('disconnect', {});
   $('meal').reset();
+  resetPlaces();
+  $('mapKey').value = $('taste').value = $('meals').value = '';
   $('dish').textContent = $('reason').textContent = '';
   notice('已断开连接，服务器已清除本次凭证。');
   await refresh();
@@ -123,6 +127,64 @@ $('meal').onsubmit = event => {
     $('answer').focus();
   });
 };
+
+let restaurants = [];
+function resetPlaces() {
+  restaurants = [];
+  $('places').replaceChildren();
+  $('mapNote').textContent = '';
+  $('rankPanel').hidden = true;
+}
+$('search').oninput = resetPlaces;
+function showPlaces(list, ai) {
+  const cards = list.slice(0, 3).map(place => {
+    const link = document.createElement('a');
+    link.href = 'https://uri.amap.com/marker?coordinate=gaode&src=WhatToEat&callnative=1&position=' +
+      place.lng + ',' + place.lat + '&name=' + encodeURIComponent(place.name);
+    link.target = '_blank';
+    link.rel = 'noreferrer';
+    const name = document.createElement('strong');
+    name.textContent = place.name + ' ↗';
+    const desc = document.createElement('small');
+    desc.textContent = [place.type, place.address].filter(Boolean).join(' · ');
+    link.append(name, desc, '直线 ' + place.distance + ' 米  ·  ' +
+      (place.cost ? '人均 ¥' + place.cost : '人均未知') +
+      (place.rating ? '  ·  ' + place.rating + ' 分' : ''));
+    return link;
+  });
+  $('places').replaceChildren(...cards);
+  $('mapNote').textContent = list.length ? (ai ? '个人 AI 推荐' : '按评分和距离推荐') +
+    ' · 点击店名打开地图' : '没有符合条件的餐厅。可扩大范围或取消人均上限。';
+  $('rankPanel').hidden = $('picker').hidden || restaurants.length < 2;
+}
+$('search').onsubmit = event => {
+  event.preventDefault();
+  run('正在定位并搜索附近餐厅…', async () => {
+    resetPlaces();
+    const key = value('mapKey');
+    if (!$('mapAuth').hidden && !key) return notice('请填写高德 Web 服务 Key，或使用下方高德搜索。');
+    if (!navigator.geolocation) return notice('浏览器无法定位，请使用 HTTPS 或本机地址。');
+    const coords = await new Promise(resolve => navigator.geolocation.getCurrentPosition(
+      result => resolve(result.coords), () => resolve(null),
+      { timeout: 15000, maximumAge: 30000, enableHighAccuracy: true }
+    ));
+    if (!coords) return notice('未能获取位置，请检查定位权限后重试。');
+    const result = await api('nearby', {
+      key, lng: coords.longitude, lat: coords.latitude, radius: Number(value('radius')),
+      budget: value('budget') ? Number(value('budget')) : null, keyword: value('keyword')
+    });
+    restaurants = result.places;
+    notice('');
+    showPlaces(restaurants, false);
+  });
+};
+$('rank').onclick = () => run('正在按你的偏好排序…', async () => {
+  const { ids } = await api('recommend', { restaurants, preference: value('taste'), recent: value('meals') });
+  notice('');
+  showPlaces(ids.map(id => restaurants[id - 1]), true);
+});
+$('near').ontoggle = () => { if (!$('near').open) $('mapKey').value = ''; };
+window.addEventListener('pagehide', () => { $('mapKey').value = ''; resetPlaces(); });
 
 const outcome = location.hash;
 if (outcome === '#failed' || outcome === '#connected') {

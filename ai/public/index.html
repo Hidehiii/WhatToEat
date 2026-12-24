@@ -18,6 +18,31 @@
   </header>
   <main>
     <div id="notice" role="status" aria-live="polite"></div>
+    <details id="near" class="card">
+      <summary>附近吃什么？<span>高德地图</span></summary>
+      <form id="search" autocomplete="off">
+        <label id="mapAuth">高德 Web 服务 Key<input id="mapKey" type="password" autocomplete="off" placeholder="仅用于地图查询"></label>
+        <div class="filters">
+          <label>范围<select id="radius">
+            <option value="500">500 米</option><option value="1000" selected>1 公里</option>
+            <option value="3000">3 公里</option><option value="5000">5 公里</option>
+          </select></label>
+          <label>人均上限（元）<input type="number" id="budget" min="1" max="100000" placeholder="不限"></label>
+        </div>
+        <label>菜系或关键词<input id="keyword" maxlength="40" placeholder="例如 粤菜、火锅"></label>
+        <small>仅点击查询时获取位置，交由本站和高德处理。设置预算后仅显示已知人均且不超过预算的店。</small>
+        <button class="action">定位并找餐厅 <span>⌖</span></button>
+      </form>
+      <p id="mapNote" role="status"></p>
+      <div id="places"></div>
+      <div id="rankPanel" hidden>
+        <label>用餐偏好<input id="taste" maxlength="240" placeholder="例如 想吃清淡的"></label>
+        <label>近期餐食<input id="meals" maxlength="240" placeholder="例如 昨天吃了拉面"></label>
+        <small>将店名、类型、距离、评分、人均、偏好和近期餐食发送给个人 AI。店名可能透露大致位置。</small>
+        <button id="rank" class="action">用我的 AI 重新排序</button>
+      </div>
+      <a href="https://uri.amap.com/search?keyword=美食&amp;src=WhatToEat&amp;callnative=1" target="_blank" rel="noreferrer">直接在高德搜索美食 ↗</a>
+    </details>
     <section id="setup" hidden>
       <h1>用自己的 AI，<br>挑一顿喜欢的。</h1>
       <p>吃什么不提供 AI 额度。模型调用使用你的个人账号，费用由服务商收取。</p>

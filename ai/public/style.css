@@ -45,3 +45,15 @@ article p { margin-bottom: 0; color: #344828 }
 .account small { display: block }
 #sample, #disconnect, #retry, a { color: var(--accent); width: auto; flex-shrink: 0; padding: 3px 0; font-size: 14px }
 @media (max-width: 380px) { .switch button { padding-inline: 4px } }
+
+#near { padding: 18px 20px; margin: 12px 0 26px }
+#near summary { margin: 0; font-size: 18px }
+#near summary span { float: right; font-size: 13px; line-height: 30px; color: var(--muted) }
+.filters { display: grid; gap: 12px; grid-template-columns: 1fr 1fr }
+.filters label { margin: 16px 0 0; min-width: 0 }
+#mapNote:not(:empty) { margin: 16px 0 0; font-size: 14px }
+#places a { display: block; border-bottom: 1px solid #eadfd4; padding: 16px 0; text-decoration: none; color: var(--accent); overflow-wrap: anywhere }
+#places strong, #places small { display: block }
+#places strong { font-size: 17px; color: #332821 }
+#places small { margin: 4px 0 }
+#near > a { display: inline-block; margin-top: 16px }
