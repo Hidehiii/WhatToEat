@@ -1,0 +1,48 @@
+<view class="screen">
+  <view class="title">{{connection ? '今天吃什么？' : '连接我的 AI'}}</view>
+  <view class="note" wx:if="{{notice}}">{{notice}}</view>
+  <view wx:if="{{!connection}}" class="card">
+    <view class="tabs">
+      <button class="{{!custom ? 'selected' : ''}}" data-mode="oauth" bindtap="switchMode">账号授权</button>
+      <button class="{{custom ? 'selected' : ''}}" data-mode="custom" bindtap="switchMode">自定义 API</button>
+    </view>
+    <view wx:if="{{custom}}">
+      <view class="label">选择个人服务</view>
+      <picker disabled="{{busy}}" range="{{bases}}" value="{{selected}}" bindchange="choose">
+        <view class="field">{{bases[selected] || '请选择服务地址'}} ▾</view>
+      </picker>
+    </view>
+    <view wx:else class="tip">授权链接会复制到剪贴板。请在浏览器中打开，登录 OpenRouter 并授权，再回到这里填写一次性授权码。不要分享链接或授权码。</view>
+    <view class="label">模型 ID</view>
+    <input disabled="{{busy || waiting}}" data-field="model" bindinput="update" maxlength="160" value="{{model}}" placeholder="{{custom ? '填写模型 ID' : '默认 openrouter/free'}}"/>
+    <form bindsubmit="connect">
+      <view wx:if="{{custom || waiting}}">
+        <view class="label">{{custom ? '个人 API Key' : '一次性授权码（10 分钟内有效）'}}</view>
+        <input wx:for="{{[reset]}}" wx:key="*this" name="{{custom ? 'key' : 'code'}}" disabled="{{busy}}" password maxlength="2048" placeholder="粘贴到这里"/>
+        <view class="tip" wx:if="{{custom}}">测试会发送一次简短请求，可能产生费用。</view>
+        <button class="action" disabled="{{busy}}" loading="{{busy}}" form-type="submit">{{custom ? '测试并连接' : '完成授权'}}</button>
+      </view>
+    </form>
+    <button wx:if="{{!custom}}" class="{{waiting ? 'link' : 'action'}}" disabled="{{busy}}" bindtap="authorize">{{waiting ? '重新获取链接' : '复制 OpenRouter 授权链接'}}</button>
+  </view>
+  <block wx:else>
+    <view class="account">
+      <view class="detail">{{connection.model}}<view class="tip">{{connection.base}}</view></view>
+      <button class="link" disabled="{{busy}}" bindtap="disconnect">断开连接</button>
+    </view>
+    <view class="card">
+      <view class="label">候选菜品 · 每行一道，限 2–12 道</view>
+      <textarea value="{{choices}}" disabled="{{busy}}" bindinput="update" data-field="choices" maxlength="852" placeholder="菜名后可以写上价格"/>
+      <button class="link" wx:if="{{!choices}}" bindtap="example">填入示例菜单</button>
+      <view class="label">口味和预算</view>
+      <input value="{{preference}}" disabled="{{busy}}" bindinput="update" data-field="preference" maxlength="240" placeholder="想吃清淡的，预算 30 元"/>
+      <view class="label">最近吃过 · 选填</view>
+      <input value="{{recent}}" disabled="{{busy}}" bindinput="update" data-field="recent" maxlength="240" placeholder="昨天吃了牛肉面"/>
+      <button class="link" wx:if="{{!recent}}" disabled="{{busy}}" bindtap="useHistory">从本机记录填入菜名</button>
+      <view class="tip">只将以上内容发送至所选服务商。请不要填写地址、电话或订单号。</view>
+      <button class="action" loading="{{busy}}" disabled="{{busy}}" bindtap="recommend">帮我选一道</button>
+    </view>
+    <view class="answer" wx:if="{{answer}}"><view class="dish">{{answer.dish}}</view>{{answer.reason}}</view>
+  </block>
+  <view class="tip">使用个人账号额度，费用由服务商收取。凭证仅保存在运行内存中，最多使用一小时。断开连接后仍可在服务商处撤销密钥。</view>
+</view>

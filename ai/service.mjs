@@ -38,7 +38,7 @@ function parsePick(content, names) {
   return { dish: names[result.id - 1], reason: result.reason.trim() };
 }
 
-export function createService({ origin, random, sha256, post, extraBases = [], now = Date.now }) {
+export function createService({ origin, random, sha256, post, extraBases = [], now = Date.now, mobile = false }) {
   const bases = [...new Set([...builtins, ...extraBases])];
   const sessions = new Map();
   const ttl = 60 * 60 * 1000;
@@ -77,8 +77,9 @@ export function createService({ origin, random, sha256, post, extraBases = [], n
     const pending = create({ verifier, state, model }, pendingTtl);
     sessions.delete(id);
     const params = {
-      callback_url: origin + '/ai/callback', code_challenge: sha256(verifier),
-      code_challenge_method: 'S256', state, expiration: '1-hour', key_label: 'WhatToEat'
+      ...(mobile ? {} : { callback_url: origin + '/ai/callback', state }),
+      code_challenge: sha256(verifier),
+      code_challenge_method: 'S256', expiration: '1-hour', key_label: 'WhatToEat'
     };
     const query = Object.entries(params).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
     return { id: pending, url: 'https://openrouter.ai/auth?' + query };
@@ -86,7 +87,7 @@ export function createService({ origin, random, sha256, post, extraBases = [], n
 
   async function finish(id, { state, code }) {
     const s = lookup(id);
-    requireValue(s?.verifier && state === s.state && isText(code, 2048), '授权无效或过期，请重新连接。');
+    requireValue(s?.verifier && (mobile || state === s.state) && isText(code, 2048), '授权无效或过期，请重新连接。');
     sessions.delete(id); // consume the state before making any asynchronous requests
     const response = await post(router + '/auth/keys', {
       code, code_verifier: s.verifier, code_challenge_method: 'S256'

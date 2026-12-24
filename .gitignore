@@ -49,3 +49,6 @@ coverage/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Mobile integration installer backups
+/.whattoeat-ai-backup/

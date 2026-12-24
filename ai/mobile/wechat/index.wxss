@@ -1,0 +1,21 @@
+page { background:#fbf7ef; color:#332821; font-size:30rpx; line-height:1.6 }
+.screen { padding:38rpx 32rpx calc(60rpx + env(safe-area-inset-bottom)) }
+.title { font-size:54rpx; font-weight:700; margin:12rpx 0 32rpx }
+.card,.answer { background:#fff; padding:32rpx; border:2rpx solid #eadfd1; border-radius:34rpx }
+.account,.tabs { display:flex; align-items:center; gap:12rpx; margin-bottom:28rpx }
+.detail { flex:1; overflow-wrap:anywhere }
+.detail .tip { margin:0 }
+.tabs { background:#f6f1ea; border-radius:20rpx; padding:8rpx }
+button { font-size:29rpx; background:transparent; border-radius:16rpx; margin:0; padding:0 18rpx; line-height:84rpx }
+button::after { border:0 }
+.tabs button { flex:1 }
+.tabs .selected { background:white; color:#ac391d }
+.field,input,textarea { font-size:29rpx; background:#fffaf2; border:2rpx solid #eadfd1; border-radius:16rpx; padding:20rpx; width:100%; height:auto; box-sizing:border-box; overflow-wrap:anywhere }
+textarea { height:208rpx }
+.label { font-size:27rpx; font-weight:bold; margin:26rpx 0 10rpx }
+.tip { color:#73665b; font-size:25rpx; margin-top:24rpx }
+.action { color:white; background:#ac391d; margin-top:30rpx; width:100%!important }
+.link { font-size:26rpx; color:#ac391d; padding:0; line-height:70rpx; width:auto!important }
+.note { padding:18rpx; background:#ffead4; border-radius:16rpx; margin-bottom:22rpx }
+.answer { margin-top:26rpx; background:#ecf2de; overflow-wrap:anywhere }
+.dish { font-size:40rpx; font-weight:bold; margin-bottom:8rpx }
