@@ -6,6 +6,14 @@ export function patchAndroid(manifest, source, kotlin = false) {
     throw Error('Could not identify the Android application element.');
   if (!manifest.includes('android.permission.INTERNET'))
     manifest = manifest.replace(/<application\b/, '<uses-permission android:name="android.permission.INTERNET" />\n    <application');
+  for (const permission of ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION']) {
+    const name = 'android.permission.' + permission;
+    if (!manifest.includes(name)) manifest = manifest.replace(/<application\b/, '<uses-permission android:name="' + name + '" />\n    <application');
+  }
+  if (!manifest.includes('app.whattoeat.personalai.NearbyActivity')) {
+    manifest = manifest.replace('</application>', '    <activity android:name="app.whattoeat.personalai.NearbyActivity" ' +
+      'android:exported="false" android:label="附近吃什么" android:theme="@android:style/Theme.Material.Light" />\n    </application>');
+  }
   if (!manifest.includes(activity)) {
     const screen = '<activity android:name="' + activity +
       '" android:exported="false" android:label="我的 AI" android:theme="@android:style/Theme.Material.Light" ' +

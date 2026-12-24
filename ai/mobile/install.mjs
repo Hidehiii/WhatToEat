@@ -109,7 +109,7 @@ const homeFile = wx + '/pages/home/index.wxml';
 const app = await existing(appFile), home = await existing(homeFile);
 const patched = patchWeChat(app, home);
 
-for (const file of ['PersonalAi.java', 'PersonalAiActivity.java']) {
+for (const file of ['PersonalAi.java', 'PersonalAiActivity.java', 'NearbyActivity.java', 'AmapPlaces.java']) {
   const content = (await template('android/' + file)).replace(' /* EXTRA_BASES */',
     bases.map(base => ', ' + JSON.stringify(base)).join(''));
   await plan(android + '/java/app/whattoeat/personalai/' + file, content);

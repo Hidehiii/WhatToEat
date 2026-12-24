@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class PersonalAiActivity extends Activity {
     private static final int RED = 0xffad391e, INK = 0xff322924, MUTED = 0xff76665a;
-    private static final PersonalAi session = new PersonalAi();
+    static final PersonalAi session = new PersonalAi();
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static final AtomicBoolean busy = new AtomicBoolean();
     private LinearLayout page;
@@ -132,6 +132,14 @@ public final class PersonalAiActivity extends Activity {
         connected = account != null;
         text(connected ? "今天吃什么？" : "连接我的 AI", 28, INK);
         message = text("", 16, RED);
+        button("附近吃什么？ · 定位找餐厅", false, () -> {
+            Intent find = new Intent(this, NearbyActivity.class);
+            if (connected) {
+                find.putExtra("preference", val(preference));
+                find.putExtra("recent", val(recent));
+            }
+            startActivity(find);
+        });
         if (connected) {
             text(account, 15, MUTED);
             button("断开连接", false, () -> { session.clear(); custom = false; render(); });
